@@ -169,7 +169,7 @@ fi
 
 shutdown() {
    if [[ $REMOTE_OLLAMA -eq 1 || $REMOTE_SD -eq 1 || $REMOTE_AUDIOCRAFT -eq 1 ]]; then
-    ssh-add -d ~/.ssh/id_rsa
+    ssh-add -d ~/.ssh/id_ed25519
    fi
    jobs -p | xargs kill -INT
 }
@@ -179,7 +179,7 @@ trap 'shutdown' EXIT
 
 # If any remote options are selected, preload my ssh key to save repetitive typing
 if [[ $REMOTE_OLLAMA -eq 1 || $REMOTE_SD -eq 1 || $REMOTE_AUDIOCRAFT -eq 1 ]]; then
-    ssh-add ~/.ssh/id_rsa
+    ssh-add ~/.ssh/id_ed25519
 fi
 
 # export everything we're about to set because, from here on, it's
