@@ -46,16 +46,6 @@ done
 
 HOSTNAME=`hostname`
 
-if [ $HOSTNAME == "hiro" ] ||
-   [ $HOSTNAME == "bluebox" ]; then
-    echo "Running on hiro, using that config."
-
-    # My preferred uncensored model.
-    DEFAULT_OLLAMA_MODELS="llama2-uncensored:7b-chat-q8_0"
-else
-    echo "Unknown host, using default config."
-fi
-
 # export everything we're about to set because, from here on, it's
 # configuration for what we are about to start.
 set -a
@@ -72,7 +62,6 @@ WEBUI_AUTH=False
 HOST=127.0.0.1
 DATA_DIR=${AI_BASE_DIR}/open-webui-data
 ENABLE_SIGNUP=False
-DEFAULT_MODELS=${DEFAULT_OLLAMA_MODELS}
 ENABLE_COMMUNITY_SHARING=False
 WEBUI_SECRET_KEY=`cat ${OPEN_WEBUI_BASE_DIR}/webui_secret_key`
 
