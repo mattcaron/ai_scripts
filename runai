@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Default is to just start Ollama and not Stable Diffusion or Audiocraft WebUI
+# Default is to just start Ollama and not Stable Diffusion or ACE-Step WebUI
 START_OLLAMA=1
 START_OPENWEBUI=1
 START_SD=0
@@ -8,8 +8,8 @@ REMOTE_SD=0
 REMOTE_OLLAMA=0
 REMOTE_OPENWEBUI=0
 START_REMOTES=1
-START_AUDIOCRAFT=0
-REMOTE_AUDIOCRAFT=0
+START_ACESTEP=0
+REMOTE_ACESTEP=0
 
 # Get our paths
 source `dirname $0`/ai_paths
@@ -69,8 +69,8 @@ do
             echo "    --remote-images = start and then connect to a remote Stable Diffusion server"
             echo "    --remote-ollama = start and then connect to a remote Ollama server"
             echo "    --remote-openwebui = start and then connect to a remote Open WebUi server"
-            echo "    --music = run Audiocraft WebUI"
-            echo "    --remote-music = start and then connect to a remote Audiocraft WebUI server"
+            echo "    --music = run ACE-Step 1.5 WebUI"
+            echo "    --remote-music = start and then connect to a remote ACE-Step WebUI server"
             echo "    --no-remote-start = don't start the above three remote servers, just connect to existing instances"
             exit 0
             shift;;
@@ -105,11 +105,11 @@ do
             shift;;
 
         -m|--music)
-            START_AUDIOCRAFT=1
+            START_ACESTEP=1
             shift;;
 
         -c|--remote-music)
-            REMOTE_AUDIOCRAFT=1
+            REMOTE_ACESTEP=1
             shift;;
 
         --)
@@ -118,7 +118,7 @@ do
     esac
 done
 
-if [[ $START_OLLAMA -eq 0 && $START_OPENWEBUI -eq 0 && $START_SD -eq 0 && $REMOTE_SD -eq 0 && $START_AUDIOCRAFT -eq 0 && $REMOTE_AUDIOCRAFT -eq 0 ]]; then
+if [[ $START_OLLAMA -eq 0 && $START_OPENWEBUI -eq 0 && $START_SD -eq 0 && $REMOTE_SD -eq 0 && $START_ACESTEP -eq 0 && $REMOTE_ACESTEP -eq 0 ]]; then
     echo "Warning: Options selected result in a no-op. Doing nothing as requested."
     exit 0
 fi
@@ -128,8 +128,8 @@ if [[ $START_SD -eq 1 && $REMOTE_SD -eq 1 ]]; then
     exit 1
 fi
 
-if [[ $START_AUDIOCRAFT -eq 1 && $REMOTE_AUDIOCRAFT -eq 1 ]]; then
-    echo "ERROR: Incorrect arguments - we cannot use both local and remote Audiocraft WebUI."
+if [[ $START_ACESTEP -eq 1 && $REMOTE_ACESTEP -eq 1 ]]; then
+    echo "ERROR: Incorrect arguments - we cannot use both local and remote ACE-Step WebUI."
     exit 1
 fi
 
@@ -150,7 +150,7 @@ are_we_inside() {
 }
 
 # Only check to see if we're inside if a remote option was selected.
-if [[ $REMOTE_SD -eq 1 || $REMOTE_OLLAMA -eq 1 || $REMOTE_OPENWEBUI -eq 1 || $REMOTE_AUDIOCRAFT -eq 1 ]]; then
+if [[ $REMOTE_SD -eq 1 || $REMOTE_OLLAMA -eq 1 || $REMOTE_OPENWEBUI -eq 1 || $REMOTE_ACESTEP -eq 1 ]]; then
     are_we_inside
     INSIDE=$?
 else
@@ -168,7 +168,7 @@ else
 fi
 
 shutdown() {
-   if [[ $REMOTE_OLLAMA -eq 1 || $REMOTE_SD -eq 1 || $REMOTE_AUDIOCRAFT -eq 1 ]]; then
+   if [[ $REMOTE_OLLAMA -eq 1 || $REMOTE_SD -eq 1 || $REMOTE_ACESTEP -eq 1 ]]; then
     ssh-add -d ~/.ssh/id_ed25519
    fi
    jobs -p | xargs kill -INT
@@ -178,7 +178,7 @@ shutdown() {
 trap 'shutdown' EXIT
 
 # If any remote options are selected, preload my ssh key to save repetitive typing
-if [[ $REMOTE_OLLAMA -eq 1 || $REMOTE_SD -eq 1 || $REMOTE_AUDIOCRAFT -eq 1 ]]; then
+if [[ $REMOTE_OLLAMA -eq 1 || $REMOTE_SD -eq 1 || $REMOTE_ACESTEP -eq 1 ]]; then
     ssh-add ~/.ssh/id_ed25519
 fi
 
@@ -259,24 +259,24 @@ if [ $REMOTE_SD -eq 1 ]; then
     fi
 fi
 
-if [ $START_AUDIOCRAFT -eq 1 ]; then
-    echo "Starting local Audiocraft WebUI on  http://localhost:5000"
-    xterm -geometry ${WINDOW4_GEOMETRY} -e runaudiocraft &
+if [ $START_ACESTEP -eq 1 ]; then
+    echo "Starting local ACE-Step WebUI on  http://localhost:5000"
+    xterm -geometry ${WINDOW4_GEOMETRY} -e runacestep &
 fi
 
-if [ $REMOTE_AUDIOCRAFT -eq 1 ]; then
+if [ $REMOTE_ACESTEP -eq 1 ]; then
         if [ $START_REMOTES -eq 1 ]; then
-            AUDIOCRAFT_CMD="runaudiocraft"
+            ACESTEP_CMD="runacestep"
         else
-            AUDIOCRAFT_CMD=""
+            ACESTEP_CMD=""
         fi
 
     if [ $INSIDE -eq 1 ]; then
-        echo "Starting remote Audiocraft WebUI forwarded to 127.0.0.1:5000"
-        xterm -geometry ${WINDOW4_GEOMETRY} -e "ssh -t -L 5000:localhost:5000 ${REMOTE_INSIDE_ADDRESS} '${AUDIOCRAFT_CMD}'" &
+        echo "Starting remote ACE-Step WebUI forwarded to 127.0.0.1:5000"
+        xterm -geometry ${WINDOW4_GEOMETRY} -e "ssh -t -L 5000:localhost:5000 ${REMOTE_INSIDE_ADDRESS} '${ACESTEP_CMD}'" &
     else
-        echo "Starting remote stable diffusion forwarded to 127.0.0.1:8642 via jumphost ${REMOTE_OUTSIDE_ADDRESS}"
-        xterm -geometry ${WINDOW4_GEOMETRY} -e "ssh -t -L 8642:localhost:8642 ${REMOTE_OUTSIDE_ADDRESS} 'ssh -L 8642:localhost:8642 ${REMOTE_INSIDE_ADDRESS} ${AUDIOCRAFT_CMD}'" &
+        echo "Starting remote ACE-Step forwarded to 127.0.0.1:5000 via jumphost ${REMOTE_OUTSIDE_ADDRESS}"
+        xterm -geometry ${WINDOW4_GEOMETRY} -e "ssh -t -L 5000:localhost:5000 ${REMOTE_OUTSIDE_ADDRESS} 'ssh -L 5000:localhost:5000 ${REMOTE_INSIDE_ADDRESS} ${ACESTEP_CMD}'" &
     fi
 fi
 

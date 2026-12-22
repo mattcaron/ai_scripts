@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Run Audiocraft WebUI with proper local arguments
+# Run Ace-Step 1.5 properly.
 
 # This is a separate file so we can just ssh in and run this one thing
 # for easy remote use.
@@ -12,9 +12,12 @@ source `dirname $0`/ai_paths
 # configuration for what we are about to start.
 set -a
 
-# Store the models in a subdir of the audiocraft base dir so I don't
-# have to hunt them down if I end up deleting it all.
-AUDIOCRAFT_CACHE_DIR=${AUDIOCRAFT_BASE_DIR}/models
+PORT=5000
 
-cd ${AUDIOCRAFT_BASE_DIR} && source venv/bin/activate && python ${AUDIOCRAFT_BASE_DIR}/webui.py
+if [ $HOSTNAME == "hiro" ]; then
+    # Laptop uses Turing GPU which doesn't support bfloat16 and overflows on float16.
+    ACESTEP_DTYPE=float32
+fi
+
+cd ${ACESTEP_BASE_DIR} && ${ACESTEP_BASE_DIR}/start_gradio_ui.sh
 
