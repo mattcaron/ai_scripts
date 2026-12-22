@@ -110,4 +110,6 @@ if [[ $SD -eq 1 ]]; then
     IMAGE_STEPS=20
 fi
 
-source ${OPEN_WEBUI_BASE_DIR}/venv/bin/activate && open-webui serve
+pushd ${OPEN_WEBUI_BASE_DIR}
+uv run open-webui serve
+popd
