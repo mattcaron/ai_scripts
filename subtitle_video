@@ -16,7 +16,7 @@ if [ $NUM_SPEAKERS -ne 1 ]; then
     SPEAKERS_ARGS="--min_speakers ${NUM_SPEAKERS} --max_speakers ${MAX_SPEAKERS} --diarize --hf_token ${HF_TOKEN}"
 fi
 
-VENV_DIR=/home/matt/storage1/ai/whisperx/venv
+VENV_DIR=/home/matt/storage1/ai/whisperx/.venv
 MODEL_DIR=/home/matt/storage1/ai/whisperx/models
 MODEL=large-v3
 
@@ -31,11 +31,6 @@ VIDEO=$1
 
 SRT="${VIDEO%.*}".srt
 
+uv run ${VENV_DIR}/bin/whisperx --model ${MODEL} ${GPU_ARGS} --model_dir ${MODEL_DIR} --output_format srt \
+   --verbose False --language en --print_progress True ${SPEAKERS_ARGS} $VIDEO
 
-
-source ${VENV_DIR}/bin/activate
-
-whisperx --model ${MODEL} ${GPU_ARGS} --model_dir ${MODEL_DIR} --output_format srt \
-         --verbose False --language en --print_progress True ${SPEAKERS_ARGS} $VIDEO
-
-deactivate
