@@ -74,6 +74,7 @@ DATA_DIR=${AI_BASE_DIR}/open-webui-data
 ENABLE_SIGNUP=False
 DEFAULT_MODELS=${DEFAULT_OLLAMA_MODELS}
 ENABLE_COMMUNITY_SHARING=False
+WEBUI_SECRET_KEY=`cat ${OPEN_WEBUI_BASE_DIR}/webui_secret_key`
 
 # We use machine specific databases to reduce sync conflicts. All
 # DBs are synced, however, so:
